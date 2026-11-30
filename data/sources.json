@@ -2060,7 +2060,7 @@
   },
   {
     "id": "ustcgit-ray-ca2020-lab",
-    "name": "USTC 计算机体系结构 2020 春实验仓库",
+    "name": "USTC 计算机体系结构 2020 年实验仓库",
     "url": "https://git.ustc.edu.cn/ray-lei/ustc_ca2020_lab",
     "maintainer": "Ray（USTCGit）",
     "kind": "repository",

@@ -237,21 +237,19 @@
     {
       "id": "ustcgit-cs4014-2020-labs",
       "type": "projects",
-      "title": "计算机体系结构：2020 春实验代码与要求",
+      "title": "计算机体系结构：2020 年实验代码与要求",
       "authors": [],
       "notes": "课程实验发布仓库，含 RV32I 流水线、缓存、分支预测、Tomasulo 与多缓存一致性模拟实验。仓库参照 2019 年版更新实验安排与代码框架。",
       "coverage": {
         "years": [
           2020
         ],
-        "academic_years": [
-          "2019-2020"
-        ],
+        "academic_years": [],
         "exam_kind": null,
         "exam_form": null,
         "has_solutions": null,
         "evidence_url": "http://staff.ustc.edu.cn/~xhzhou/CA-Spring2020/CA.html",
-        "note": "仓库 README 明确提及 2020 春及周老师班，实验占 40%；周学海当期课页标为普通班 011135.01，实验同为 40%，现课程索引对应 CS4014。不挂荣誉班。"
+        "note": "README 开头称夏季学期，致谢称春季，五次实验发布于 3 月 9 日至 5 月 26 日。README 提到周老师班且实验占 40%，与周学海 2020 春课程页 011135.01 相符，按现课程号 CS4014 收录；不标具体学期。"
       },
       "locations": [
         {
@@ -309,7 +307,7 @@
     "gh-oyyko-ustc-ca": "Oyyko/USTC-Computer-Architecture",
     "ustc-teacher-pages": "USTC 教师个人主页（staff/faculty）",
     "icourse-club": "USTC 评课社区",
-    "ustcgit-ray-ca2020-lab": "USTC 计算机体系结构 2020 春实验仓库",
+    "ustcgit-ray-ca2020-lab": "USTC 计算机体系结构 2020 年实验仓库",
     "gh-summer-summer-ca-lab": "Summer-Summer/ComputerArchitectureLab"
   }
 }
