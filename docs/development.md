@@ -146,7 +146,7 @@ npm run monitor -- --publish
 
 ## Agent 与程序读取
 
-仓库与发布站点均提供 `data/agent/index.json`（课号、课名、收录状态）及 `data/agent/courses/<文件名>.json`（单门课程的正式资料、出处、入口及来源名称），站点路径位于 `dist/data/agent/`。已知课号可直接读取单课文件，两者均含 `schema_version`。
+仓库与发布站点均提供 `data/agent/index.json`（全量课号、课名、收录状态）、`data/agent/course-counts.json`（仅含已收录资料课号与资料条数的紧凑映射 `{"schema_version":1,"counts":{"<课号>":<条数>}}`，面向外部站点轻量集成）及 `data/agent/courses/<文件名>.json`（单门课程的正式资料、出处、入口及来源名称），站点路径位于 `dist/data/agent/`。已知课号可直接读取单课文件，三者均含 `schema_version`。
 
 文件名规则为 `encodeURIComponent(code) + '.json'`（如 `229001.json`、`PHYS1008B%2B.json`）；经 HTTP 读取时路径须再编码一次（如 `PHYS1008B%252B.json`）。`download_url` 仅在确实登记时有值，禁止由 `page_url` 推断拼接；`has_resources: false` 表示暂未收录。
 
