@@ -1689,6 +1689,8 @@ test(
     });
 
     const { origin, cdp } = await openBrowserEnv(t, { catalog: courseCatalog });
+    // 模拟不提供 Map.groupBy 的浏览器，页面仍须渲染和筛选试卷分组。
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete Map.groupBy;' });
 
     // 先验证零解答课程即使首次默认「仅看含解答」，也不会隐藏已有资料。
     await cdp.send('Page.navigate', { url: `${origin}/course.html?code=NOSOL2002` });

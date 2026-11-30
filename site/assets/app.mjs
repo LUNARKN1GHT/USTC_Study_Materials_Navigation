@@ -1150,10 +1150,17 @@ function renderTypeSection(group, labels) {
 
   const list = el('ul', 'resource-list');
   list.setAttribute('role', 'list');
-  const buckets = group.type === 'exams' ? Map.groupBy(group.resources, (resource) =>
-    String(resourceYears(resource)[0] ?? resourceAcademicYears(resource)[0] ?? ''),
-  ) : null;
-  if (buckets && buckets.size > 1) {
+  let buckets;
+  if (group.type === 'exams') {
+    buckets = new Map();
+    for (const resource of group.resources) {
+      const key = String(resourceYears(resource)[0] ?? resourceAcademicYears(resource)[0] ?? '');
+      const bucket = buckets.get(key);
+      if (bucket) bucket.push(resource);
+      else buckets.set(key, [resource]);
+    }
+  }
+  if (buckets?.size > 1) {
     // 公历年与学年都按起始年份从新到旧，空键（日期未知）排最后。
     for (const bucket of [...buckets.keys()].sort().reverse()) {
       const resources = buckets.get(bucket);
