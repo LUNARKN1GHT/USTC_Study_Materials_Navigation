@@ -1,5 +1,6 @@
 {
   "files": [
+    "data/agent/course-counts.json",
     "data/agent/courses/001046.json",
     "data/agent/courses/001065.json",
     "data/agent/courses/001101.json",
@@ -2381,6 +2382,7 @@
     "dist/assets/search.mjs",
     "dist/assets/style.css",
     "dist/course.html",
+    "dist/data/agent/course-counts.json",
     "dist/data/agent/courses/001046.json",
     "dist/data/agent/courses/001065.json",
     "dist/data/agent/courses/001101.json",
