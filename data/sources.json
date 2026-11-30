@@ -2057,5 +2057,14 @@
     "kind": "repository",
     "github": { "owner": "wanzhao-ysy", "repo": "ustc-math-analysis-solutions", "branch": "main" },
     "notes": "项目公开发布第一版讲义前两册的第三方习题解析，GitHub Release 提供完整解析 PDF。"
+  },
+  {
+    "id": "ustcgit-ray-ca2020-lab",
+    "name": "USTC 计算机体系结构 2020 年实验仓库",
+    "url": "https://git.ustc.edu.cn/ray-lei/ustc_ca2020_lab",
+    "maintainer": "Ray（USTCGit）",
+    "kind": "repository",
+    "github": null,
+    "notes": "公开的课程实验发布仓库，含实验要求和代码框架。"
   }
 ]
