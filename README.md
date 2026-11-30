@@ -39,11 +39,10 @@
 
 安装或加载 [查找中科大课程资料 Skill](skills/ustc-course-materials/SKILL.md)，即可让 AI Agent 按课名或课号检索并获取本站索引的公开资料。
 
-## 参与贡献与共建
+## 参与贡献
 
 - **推荐资料来源**：通过 [推荐资料来源表单](https://github.com/TwinJades/USTC_Study_Materials_Navigation/issues/new?template=suggest-source.yml) 分享公开课程页、仓库或资料合集，或直接提 Pull Request，收录后按署名公开致谢。
 - **提交衍生项目**：基于本站数据开发的开源工具或题库，可通过 [推荐衍生项目表单](https://github.com/TwinJades/USTC_Study_Materials_Navigation/issues/new?template=suggest-project.yml) 提交至站内公告栏展示。
-- **加入共同维护**：欢迎对拓展资料来源、完善既有条目或打磨前端交互感兴趣的同学加入（传统开发、Vibe Coding、资料整理、前端设计均可）。加入 **QQ 群 `1135099242`** 后私聊群主，附上 GitHub 主页或代表作品即可。
 
 ## 文档与许可
 
