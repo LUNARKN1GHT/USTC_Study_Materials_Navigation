@@ -11,11 +11,20 @@ export const ANNOUNCEMENTS = {
   seenStorageKey: 'ustc-course-nav.announcements.seen',
   news: [
     {
+      id: '2026-12-01-vps-mirror-and-ux',
+      date: '2026-12-01',
+      tag: '站点更新',
+      tagTone: 'feature',
+      isLatest: true,
+      title: '新增独立镜像站入口，优化课程页返回体验',
+      summary:
+        '新增独立部署镜像站（yexibookshelf.stoneyu.cn）与 GitHub Pages 同步提供检索服务；从课程详情页点击「返回课程目录」现已保留先前的搜索词与筛选条件。',
+    },
+    {
       id: '2026-11-30-icourse-integration',
       date: '2026-11-30',
       tag: '站外互通',
       tagTone: 'feature',
-      isLatest: true,
       title: '已接入 USTC 评课社区，课程页与列表页可直达资料',
       summary:
         '评课社区现已上线也西书架直达入口：有资料的课程在列表与搜索页显示蓝色「课程资料」标签，在课程详情页「课程主页」下方可查看资料条数并一键跳转到本站对应课程页。',

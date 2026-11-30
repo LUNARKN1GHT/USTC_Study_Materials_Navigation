@@ -1746,3 +1746,46 @@ test(
     assert.equal(reloadedOff.visibleItems, 7);
   },
 );
+
+test(
+  '从课程详情页点击「返回课程目录」保留首页搜索框内容与筛选条件',
+  {
+    skip: BROWSER_PATH
+      ? false
+      : '未找到 Chrome/Edge 可执行文件；设置 CHROME_PATH 或 EDGE_PATH 后运行。',
+    timeout: 60000,
+  },
+  async (t) => {
+    const { origin, cdp } = await openBrowserEnv(t);
+    await cdp.send('Page.navigate', { url: `${origin}/` });
+    await cdp.waitFor(`document.readyState === 'complete' && document.querySelectorAll('#course-list li').length === 2`);
+
+    // 在首页输入搜索词，筛选出单门课程。
+    await cdp.evaluate(`(() => {
+      const input = document.querySelector('#q');
+      input.value = 'A2';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await cdp.waitFor(`new URLSearchParams(location.search).get('q') === 'A2' && document.querySelectorAll('#course-list li').length === 1`);
+
+    // 点击课程卡片进入详情页。
+    await cdp.evaluate(`document.querySelector('#course-list .course-link').click()`);
+    await cdp.waitFor(`document.body.dataset.page === 'course' && document.querySelector('#course-title').textContent.includes('A2')`);
+
+    const backState = await cdp.evaluate(`(() => {
+      const back = document.querySelector('.breadcrumb a');
+      const brand = document.querySelector('.brand a');
+      return {
+        backHref: back?.getAttribute('href') ?? '',
+        brandHref: brand?.getAttribute('href') ?? '',
+      };
+    })()`);
+    assert.equal(new URLSearchParams(backState.backHref.split('?')[1] ?? '').get('q'), 'A2');
+    assert.equal(backState.brandHref, './');
+
+    // 点击「← 返回课程目录」，验证搜索框内容与筛选结果保留。
+    await cdp.evaluate(`document.querySelector('.breadcrumb a').click()`);
+    await cdp.waitFor(`document.body.dataset.page === 'index' && document.querySelector('#q')?.value === 'A2' && document.querySelectorAll('#course-list li').length === 1`);
+    assert.equal(await cdp.evaluate(`new URLSearchParams(location.search).get('q')`), 'A2');
+  },
+);

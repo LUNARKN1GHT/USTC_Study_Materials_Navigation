@@ -14,7 +14,7 @@
 
 ## 在哪里用
 
-- **[官方网站](https://twinjades.github.io/USTC_Study_Materials_Navigation/)**：在线检索全部课程与资料，当前收录统计见站点首页与 [来源、检索记录与致谢](docs/sources-and-search.md)。
+- **[官方网站（GitHub Pages）](https://twinjades.github.io/USTC_Study_Materials_Navigation/)** / **[镜像站（VPS）](https://yexibookshelf.stoneyu.cn/)**：在线检索全部课程与资料，当前收录统计见站点首页与 [来源、检索记录与致谢](docs/sources-and-search.md)。
 - **USTC 评课社区**：在 [USTC 评课社区](https://icourse.club/) 课程列表页（蓝色「课程资料」标签）与课程详情页「课程主页」下方，可直接跳转至对应课程页。
 - **「我的科大」网页版**：打开 [「我的科大」网页版](https://wdkd.feixu.site/)，进入「学习 → 课程资料」，点击页面底部的「课程资料导航」即可直达本站。
 
