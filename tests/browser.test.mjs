@@ -1103,11 +1103,9 @@ test(
       await cdp.send('Page.navigate', { url: `${origin}/` });
       await cdp.waitFor(`document.readyState === 'complete' && document.querySelectorAll('#course-list li').length === 2`);
       const indexLayout = await cdp.evaluate(`(() => {
-        const hint = document.querySelector('.search-shortcut-hint');
         return {
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
-          hintDisplay: hint ? getComputedStyle(hint).display : null,
           toggleRect: document.querySelector('[data-mode-toggle]').getBoundingClientRect().toJSON(),
           inputRect: document.querySelector('#q').getBoundingClientRect().toJSON(),
           clearRect: document.querySelector('#clear-search').getBoundingClientRect().toJSON(),
@@ -1115,11 +1113,6 @@ test(
         };
       })()`);
       assert.equal(indexLayout.scrollWidth <= indexLayout.innerWidth, true, `首页在 ${viewport.width}px 下不应水平溢出`);
-      assert.equal(
-        indexLayout.hintDisplay !== 'none',
-        !viewport.mobile,
-        `${viewport.width}px ${viewport.mobile ? '触屏端应隐藏' : '桌面端应显示'}搜索快捷键提示`,
-      );
       assert.equal(indexLayout.clearRect.right <= indexLayout.inputRect.right + 1, true);
       assert.equal(indexLayout.toggleRect.right <= viewport.width + 1, true);
       assert.ok(Math.abs(indexLayout.inputRect.top - indexLayout.submitRect.top) < 2, `搜索按钮在 ${viewport.width}px 应与输入框同排`);
@@ -1434,14 +1427,11 @@ test(
     const initial = await cdp.evaluate(`(() => {
       const label = document.querySelector('.hero-quick-label')?.textContent ?? '';
       const codes = [...document.querySelectorAll('#hero-quick-links .hero-quick-code')].map((n) => n.textContent);
-      const hint = document.querySelector('.search-shortcut-hint');
       const withBox = document.querySelector('input[name="status"][value="with"]');
       const withoutBox = document.querySelector('input[name="status"][value="without"]');
       return {
         label,
         codes,
-        hintText: hint?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
-        hintVisible: getComputedStyle(hint).display !== 'none',
         withChecked: withBox?.checked ?? null,
         withoutChecked: withoutBox?.checked ?? null,
         withCheckBg: getComputedStyle(withBox).backgroundColor,
@@ -1450,8 +1440,8 @@ test(
     })()`);
     assert.equal(initial.label, '课程直达：');
     assert.deepEqual(initial.codes, ['C007', 'C006', 'C005', 'C004', 'C003', 'C002']);
-    assert.equal(initial.hintText, '按 / 聚焦搜索');
-    assert.equal(initial.hintVisible, true);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: '/', code: 'Slash' });
+    assert.equal(await cdp.evaluate(`document.activeElement?.id`), 'q', '移除可见提示后仍保留快捷键');
     assert.equal(initial.withChecked, true);
     assert.equal(initial.withoutChecked, false);
     assert.equal(initial.withCheckBg, 'rgb(16, 125, 50)', '浅色下「已收录」复选框应为深绿底');

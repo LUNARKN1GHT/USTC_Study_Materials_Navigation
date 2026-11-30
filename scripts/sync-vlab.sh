@@ -2,6 +2,7 @@
 set -euo pipefail
 
 upstream=https://github.com/TwinJades/USTC_Study_Materials_Navigation.git
+traffic_url=https://twinjades.github.io/USTC_Study_Materials_Navigation/data/repo-traffic.json
 base=$(realpath -m -- "$HOME/.local/share/yexi-bookshelf")
 repo=$base/repo
 releases=$base/releases
@@ -19,17 +20,12 @@ git -C "$repo" fetch --atomic --quiet --no-tags "$upstream" \
   refs/heads/monitoring-data:refs/heads/monitoring-data
 main=$(git -C "$repo" rev-parse 'refs/heads/main^{commit}')
 monitor=$(git -C "$repo" rev-parse 'refs/heads/monitoring-data:data/monitoring.json')
-release=$releases/$main-$monitor
 if [[ -e $base/current && ! -L $base/current ]]; then
   printf 'current 必须是符号链接。\n' >&2
   exit 1
 fi
 previous=
 if [[ -L $base/current ]]; then previous=$(readlink -f -- "$base/current"); fi
-if [[ $release == "$previous" ]]; then
-  printf '已部署 %s。\n' "${release##*/}"
-  exit 0
-fi
 
 switch_current() {
   ln -sfn "$1" "$staging/current"
@@ -54,10 +50,39 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
+# 只读取 Pages 的公开仓库计数。快照暂不可用时保留上一版，并继续更新课程站。
+traffic=$staging/traffic.local.json
+if ! curl --fail --silent --show-error --max-time 8 --output "$traffic" "$traffic_url" ||
+  ! node --input-type=module -e '
+    import { readFileSync } from "node:fs";
+    const s = JSON.parse(readFileSync(process.argv[1], "utf8"));
+    const count = (n) => Number.isSafeInteger(n) && n >= 0;
+    if (!s || !Number.isFinite(Date.parse(s.collected_at)) ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(s.repo_views_date_utc) ||
+      (s.repo_views_yesterday !== null && !count(s.repo_views_yesterday)) ||
+      !count(s.repo_views_14d)) process.exitCode = 1;
+  ' "$traffic"; then
+  printf '仓库访问统计暂不可用；保留上一版快照（如有）。\n' >&2
+  traffic=$previous/data/traffic.local.json
+  if [[ -z $previous ]]; then traffic=; fi
+fi
+
+release=$releases/$main-$monitor
+if [[ -n $traffic && -f $traffic ]]; then
+  release+=-$(git -C "$repo" hash-object "$traffic")
+else
+  traffic=
+fi
+if [[ $release == "$previous" ]]; then
+  printf '已部署 %s。\n' "${release##*/}"
+  exit 0
+fi
+
 if [[ ! -d $release ]]; then
   mkdir "$staging/tree"
   git -C "$repo" archive "$main" | tar -x -C "$staging/tree"
   git -C "$repo" cat-file blob "$monitor" >"$staging/tree/data/monitoring.json"
+  if [[ -n $traffic ]]; then cp -- "$traffic" "$staging/tree/data/traffic.local.json"; fi
   (
     cd "$staging/tree"
     npm run validate -- --strict-research --require-monitoring
@@ -86,6 +111,6 @@ printf '已部署 %s。\n' "${release##*/}"
 # 仅清理本脚本生成的发布目录，保留当前和上一个版本。
 for old in "$releases"/*; do
   [[ $old != "$release" && $old != "$previous" && -d $old && ! -L $old ]] || continue
-  [[ ${old##*/} =~ ^[a-f0-9]{40}-[a-f0-9]{40}$ ]] || continue
+  [[ ${old##*/} =~ ^[a-f0-9]{40}-[a-f0-9]{40}(-[a-f0-9]{40})?$ ]] || continue
   rm -rf -- "$old"
 done

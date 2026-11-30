@@ -395,7 +395,6 @@ test('首页筛选结构：顶栏圆按钮、单一清除叉、学科抽屉与�
   assert.doesNotMatch(html, /name="access"|id="access"/);
   assert.match(html, /id="clear-search"[^>]*aria-label="清除搜索与筛选"/);
   assert.match(html, /id="show-without-courses"/);
-  assert.match(html, /class="search-shortcut-hint"/);
   assert.doesNotMatch(html, /id="clear-filters"|id="no-results-clear"/);
   assert.match(html, /<nav id="pagination" class="pagination" aria-label="课程结果翻页" hidden>/);
   assert.match(

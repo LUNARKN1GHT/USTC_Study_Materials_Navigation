@@ -216,8 +216,9 @@ vLab 内测版独立于 GitHub Pages：Node 24 下以 `YEXI_SELF_HOSTED=1` 构�
 ## 访问统计
 
 - **采集入口**：发布工作流在构建前运行 `scripts/collect-traffic.mjs`，优先使用 `TRAFFIC_TOKEN`（回退 `GITHUB_TOKEN`）拉取仓库 Traffic，配置 `GOATCOUNTER_SITE` 后网页上报浏览并同步拉取公开计数。
+- **仓库统计快照**：Pages 发布 `data/repo-traffic.json`，仅含仓库昨日、近 14 天浏览量、UTC 昨日日期和采集时间。vLab 同步读取这份公开快照，不需要 GitHub 凭据；快照更新可独立触发 vLab 重建，暂不可用时沿用上一版。与 Pages 之间可能有发布和缓存延迟。
 - **展示口径**：仓库与网站日浏览均显示同一个已结束 UTC 昨日并标注日期；接口缺失或计算无效时显示「暂无数据」（仅确认数值为 0 时显示 `0`）。GoatCounter `TOTAL` 查询至次日零点需扣除当日 `00:00 UTC` 小时桶；取数时间以北京时间展示。
-- **隐私与上报边界**：本地快照写入被 `.gitignore` 忽略的 `data/traffic.local.json`。仅三类页面（`/`、`/course.html`、`/sources.html`）首次加载时上报固定路径与标题，跳过查询参数与站内交互状态。
+- **隐私与上报边界**：构建输入 `data/traffic.local.json` 不入库。Pages 的网站浏览量由 GoatCounter 统计，vLab 的网站浏览量由本站 SQLite 统计，不混算。仅三类页面（`/`、`/course.html`、`/sources.html`）完整加载时上报，跳过查询参数与站内交互状态。
 - **历史归档**：每日 `Archive repository traffic` 工作流将已结束 UTC 日的计数与独立访客数写入独立分支 `traffic-history` 的 `traffic-history.json`（独立分支仅含该归档文件，失败时保留既有历史，重抓可刷新窗口内修订值，且不影响 Pages 部署）。
 
 ## 处理读者推荐

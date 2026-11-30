@@ -3570,6 +3570,7 @@
     "dist/data/agent/courses/WZ206002.json",
     "dist/data/agent/index.json",
     "dist/data/catalog.json",
+    "dist/data/repo-traffic.json",
     "dist/index.html",
     "dist/sources.html",
     "docs/sources-and-search.md"

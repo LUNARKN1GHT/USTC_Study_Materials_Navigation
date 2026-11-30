@@ -1070,6 +1070,7 @@ async function main() {
     ...agentFiles.flatMap(([file]) => [file, `dist/${file}`]),
     DOCS_RELATIVE,
     'dist/data/catalog.json',
+    ...(!selfHosted ? ['dist/data/repo-traffic.json'] : []),
     'dist/sources.html',
     'dist/.nojekyll',
     ...siteFiles.map((file) => `dist/${file}`),
@@ -1123,6 +1124,12 @@ async function main() {
     else await copyFile(source, target);
   }
   await writeJson(path.join(DIST_DIR, 'data', 'catalog.json'), catalog);
+  if (!selfHosted) {
+    const { repo_views_yesterday, repo_views_date_utc, repo_views_14d, collected_at } = catalog.stats;
+    await writeJson(path.join(DIST_DIR, 'data', 'repo-traffic.json'), {
+      repo_views_yesterday, repo_views_date_utc, repo_views_14d, collected_at,
+    });
+  }
   await writeText(path.join(DIST_DIR, 'sources.html'), selfHosted
     ? addSelfHostedCounter(sourcesHtml) : addCounter(sourcesHtml, '/sources.html'));
   await writeFile(
