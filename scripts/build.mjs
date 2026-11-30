@@ -968,6 +968,17 @@ function findBuildRuleErrors(dataset) {
   return messages;
 }
 
+function buildCourseCountsIndex(catalog) {
+  return {
+    schema_version: 1,
+    counts: Object.fromEntries(
+      catalog.courses
+        .filter((course) => course.has_resources && course.resources.length > 0)
+        .map((course) => [course.code, course.resources.length]),
+    ),
+  };
+}
+
 async function main() {
   const dataset = await loadRepository(ROOT);
   try {
@@ -1030,6 +1041,7 @@ async function main() {
       schema_version: 1,
       courses: catalog.courses.map(({ code, name, has_resources }) => ({ code, name, has_resources })),
     }],
+    ['data/agent/course-counts.json', buildCourseCountsIndex(catalog), { compact: true }],
   ];
   const sourceNames = new Map(catalog.sources.map(({ id, name }) => [id, name]));
   for (const course of catalog.courses) {
@@ -1076,8 +1088,12 @@ async function main() {
   for (const file of partitions.files) {
     await writeJson(absolute(toPosix(file.path)), file.data);
   }
-  for (const [file, data] of agentFiles) {
-    await writeJson(absolute(file), data);
+  for (const [file, data, options] of agentFiles) {
+    if (options?.compact) {
+      await writeText(absolute(file), `${JSON.stringify(data)}\n`);
+    } else {
+      await writeJson(absolute(file), data);
+    }
     const target = absolute(`dist/${file}`);
     await mkdir(path.dirname(target), { recursive: true });
     await copyFile(absolute(file), target);
@@ -1131,4 +1147,4 @@ if (isMain) {
   });
 }
 
-export { buildCatalog, buildReport, renderDocs, renderSourcesHtml };
+export { buildCatalog, buildCourseCountsIndex, buildReport, renderDocs, renderSourcesHtml };
