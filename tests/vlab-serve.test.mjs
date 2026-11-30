@@ -240,6 +240,49 @@ test('vlab: 服务隔离 dist，拒绝越界路径与发布目录外的数据库
   assert.equal(nearMiss.status, 404, '统计接口只认精确路径，不参与静态回退');
 });
 
+test('vlab: 静态 GET / HEAD 按 ETag 校验，文件变更后返回新版本', async (t) => {
+  const { release, start } = await harness(t);
+  const server = await start();
+  const asset = '/assets/app.js';
+  const first = await request(server.origin, asset);
+  assert.equal(first.status, 200);
+  assert.match(first.text, /vlab fixture asset/u);
+  assert.match(first.headers.etag, /^(?:W\/)?"[^"]+"$/u);
+  assert.equal(first.headers['cache-control'], 'no-cache');
+
+  const etag = first.headers.etag;
+  const condition = { 'if-none-match': etag };
+  for (const [method, value] of [
+    ['GET', etag], ['GET', `"unrelated,tag", ${etag.replace(/^W\//u, '')}`],
+    ['GET', '*'], ['HEAD', etag],
+  ]) {
+    const cached = await request(server.origin, asset, { method, headers: { 'if-none-match': value } });
+    assert.equal(cached.status, 304);
+    assert.equal(cached.text, '');
+    assert.equal(cached.headers.etag, etag);
+    assert.equal(cached.headers['cache-control'], 'no-cache');
+  }
+
+  const missed = await request(server.origin, asset, { headers: { 'if-none-match': '"different"' } });
+  assert.equal(missed.status, 200);
+  assert.equal(missed.text, first.text);
+  assert.equal(missed.headers.etag, etag);
+
+  const head = await request(server.origin, asset, { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(head.text, '');
+  assert.equal(head.headers.etag, etag);
+  assert.equal(head.headers['content-length'], first.headers['content-length']);
+
+  const next = 'console.log("updated fixture asset");\n';
+  await writeFile(path.join(release.release, 'dist', 'assets', 'app.js'), next);
+  const updated = await request(server.origin, asset, { headers: condition });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.text, next);
+  assert.ok(updated.headers.etag);
+  assert.notEqual(updated.headers.etag, etag);
+});
+
 /* ------------------------------------------------------------------ */
 /* 统计接口契约                                                        */
 /* ------------------------------------------------------------------ */

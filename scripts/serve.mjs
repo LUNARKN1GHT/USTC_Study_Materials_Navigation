@@ -71,6 +71,16 @@ function resolveRequestPath(pathname) {
   return { absolute, trailingSlash: decoded.endsWith('/') };
 }
 
+function matchesETag(header, opaqueTag) {
+  if (header === undefined) return false;
+  if (header.trim() === '*') return true;
+  // GET / HEAD 用弱比较；引号内的逗号不是列表分隔符。
+  for (const [, tag] of header.matchAll(/(?:^|,)[ \t]*(?:W\/)?("[\x21\x23-\x7e\x80-\xff]*")[ \t]*(?=,|$)/gu)) {
+    if (tag === opaqueTag) return true;
+  }
+  return false;
+}
+
 async function handleRequest(req, res) {
   if (visitStats && req.url === '/api/visits') {
     await visitStats.record(req, res);
@@ -138,13 +148,20 @@ async function handleRequest(req, res) {
     return;
   }
 
+  const opaqueTag = `"${info.size.toString(16)}-${info.mtimeMs.toString(16)}-${info.ctimeMs.toString(16)}"`;
+  const cacheHeaders = { etag: `W/${opaqueTag}`, 'cache-control': 'no-cache' };
+  if (matchesETag(req.headers['if-none-match'], opaqueTag)) {
+    res.writeHead(304, cacheHeaders).end();
+    return;
+  }
+
   const extension = path.extname(realTarget).toLowerCase();
   const headers = {
+    ...cacheHeaders,
     'content-type': MIME_TYPES.get(extension) ?? 'application/octet-stream',
     'content-length': info.size,
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
-    'cache-control': 'no-cache',
   };
 
   res.writeHead(200, headers);
