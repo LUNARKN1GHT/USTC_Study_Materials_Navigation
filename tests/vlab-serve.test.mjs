@@ -197,6 +197,13 @@ function readStoredDays(dbPath) {
 /* 静态服务                                                            */
 /* ------------------------------------------------------------------ */
 
+test('vlab: 拒绝空值、非十进制和超范围端口，而不启动监听', async (t) => {
+  const { start } = await harness(t);
+  for (const port of ['', 'abc', '-1', '1.5', '65536']) {
+    await assert.rejects(start({ YEXI_VLAB_PORT: port }), /YEXI_VLAB_PORT 必须/u, JSON.stringify(port));
+  }
+});
+
 test('vlab: 服务隔离 dist，拒绝越界路径与发布目录外的数据库', async (t) => {
   const { start } = await harness(t);
   const server = await start();

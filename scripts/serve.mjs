@@ -14,7 +14,11 @@ import { openVisitStats } from './lib/visit-stats.mjs';
 
 const HOST = '127.0.0.1';
 const isVlab = process.argv.includes('--vlab');
-const PORT = isVlab ? Number(process.env.YEXI_VLAB_PORT ?? 8080) : 4173;
+const portText = isVlab ? (process.env.YEXI_VLAB_PORT ?? '8080') : '4173';
+const PORT = Number(portText);
+if (!/^\d+$/u.test(portText) || PORT > 65535) {
+  throw new Error('YEXI_VLAB_PORT 必须是 0–65535 的十进制整数');
+}
 const DIST_DIR = path.resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const visitStats = isVlab ? openVisitStats(process.env.YEXI_STATS_DB) : null;
 
@@ -163,6 +167,9 @@ const server = createServer((req, res) => {
       if (!res.headersSent) sendText(res, 500, '服务器内部错误。');
       else res.destroy();
     });
+  if (!isVlab) {
+    res.once('finish', () => console.log(`${req.method} ${req.url} -> ${res.statusCode}`));
+  }
 });
 
 server.on('error', (error) => {
@@ -186,5 +193,6 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       visitStats?.close();
       process.exitCode = 0;
     });
+    server.closeIdleConnections();
   });
 }

@@ -2381,6 +2381,7 @@
     "dist/assets/mode.mjs",
     "dist/assets/search.mjs",
     "dist/assets/style.css",
+    "dist/assets/visit-stats.mjs",
     "dist/course.html",
     "dist/data/agent/course-counts.json",
     "dist/data/agent/courses/001046.json",

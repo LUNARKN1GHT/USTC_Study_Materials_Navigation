@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 export function openVisitStats(filename) {
   if (!filename || !isAbsolute(filename)) throw new Error('YEXI_STATS_DB 必须是持久数据库的绝对路径');
-  const db = new DatabaseSync(filename);
+  const db = new DatabaseSync(filename, { timeout: 5000 });
   db.exec(`CREATE TABLE IF NOT EXISTS daily_visits (
     day TEXT PRIMARY KEY, views INTEGER NOT NULL
   ) STRICT`);

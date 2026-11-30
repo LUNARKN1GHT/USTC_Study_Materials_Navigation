@@ -2,10 +2,11 @@
 set -euo pipefail
 
 upstream=https://github.com/TwinJades/USTC_Study_Materials_Navigation.git
-base=$HOME/.local/share/yexi-bookshelf
+base=$(realpath -m -- "$HOME/.local/share/yexi-bookshelf")
 repo=$base/repo
 releases=$base/releases
 service=yexi-bookshelf.service
+port=${YEXI_VLAB_PORT:-8080}
 export PATH="$HOME/.local/bin:$PATH"
 
 mkdir -p "$releases" "$base/shared"
@@ -19,11 +20,12 @@ git -C "$repo" fetch --atomic --quiet --no-tags "$upstream" \
 main=$(git -C "$repo" rev-parse 'refs/heads/main^{commit}')
 monitor=$(git -C "$repo" rev-parse 'refs/heads/monitoring-data:data/monitoring.json')
 release=$releases/$main-$monitor
-previous=$(readlink "$base/current" || true)
 if [[ -e $base/current && ! -L $base/current ]]; then
   printf 'current 必须是符号链接。\n' >&2
   exit 1
 fi
+previous=
+if [[ -L $base/current ]]; then previous=$(readlink -f -- "$base/current"); fi
 if [[ $release == "$previous" ]]; then
   printf '已部署 %s。\n' "${release##*/}"
   exit 0
@@ -69,7 +71,7 @@ activating=1
 switch_current "$release"
 systemctl --user restart "$service"
 for ((attempt=0; attempt<15; attempt++)); do
-  if curl --fail --silent --max-time 2 --output /dev/null http://127.0.0.1:8080/; then
+  if curl --fail --silent --max-time 2 --output /dev/null "http://127.0.0.1:$port/"; then
     activating=0
     break
   fi
