@@ -11,11 +11,20 @@ export const ANNOUNCEMENTS = {
   seenStorageKey: 'ustc-course-nav.announcements.seen',
   news: [
     {
+      id: '2026-11-30-icourse-integration',
+      date: '2026-11-30',
+      tag: '站外互通',
+      tagTone: 'feature',
+      isLatest: true,
+      title: '已接入 USTC 评课社区，课程页与列表页可直达资料',
+      summary:
+        '评课社区现已上线也西书架直达入口：有资料的课程在列表与搜索页显示蓝色「课程资料」标签，在课程详情页「课程主页」下方可查看资料条数并一键跳转到本站对应课程页。',
+    },
+    {
       id: '2026-11-27-ui-filters',
       date: '2026-11-27',
       tag: '体验优化',
       tagTone: 'ui',
-      isLatest: true,
       title: '界面优化与课程资料快捷筛选上线',
       summary:
         '优化了全站 UI，削减了冗余装饰与 AI 味，在课程详情新增「仅看含解答」「仅看免登录」快捷筛选与试卷按年份分组；本站会在当前浏览器记住你的主题、显示模式、筛选偏好和课程直达排序。',

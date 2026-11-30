@@ -46,7 +46,7 @@ import {
   validateRepository,
   writeJsonAtomic,
 } from '../scripts/lib/data.mjs';
-import { buildCatalog } from '../scripts/build.mjs';
+import { buildCatalog, buildCourseCountsIndex } from '../scripts/build.mjs';
 
 /* ------------------------------------------------------------------ */
 /* Fixtures                                                            */
@@ -1476,4 +1476,21 @@ test('summarizeDataset 统计分区、类型与监控状态且不抛', () => {
   assert.equal(stats.monitoring.linkStatuses.reachable, 1);
   assert.equal(stats.researchLog.coverage.complete, true);
   assert.ok(path.isAbsolute(ROOT));
+});
+
+test('buildCourseCountsIndex 仅输出有资料课程的课号与资料条数', () => {
+  const data = validData();
+  data.resources = [
+    makeResource({ id: 'r1', course_codes: ['001001'] }),
+    makeResource({ id: 'r2', course_codes: ['001001', 'PHYS1008B+'] }),
+  ];
+  const catalog = buildCatalog(data);
+  const compact = buildCourseCountsIndex(catalog);
+  assert.deepEqual(compact, {
+    schema_version: 1,
+    counts: {
+      '001001': 2,
+      'PHYS1008B+': 1,
+    },
+  });
 });

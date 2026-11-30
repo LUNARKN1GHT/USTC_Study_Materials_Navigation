@@ -1053,8 +1053,13 @@ test('公告栏入口图标、配置数据与衍生项目边界', async () => {
   assert.match(sourcesHtml, togglePattern);
 
   assert.equal(ANNOUNCEMENTS.news.length >= 3, true);
-  assert.match(ANNOUNCEMENTS.news[0].title, /界面优化|快捷筛选/);
-  assert.match(ANNOUNCEMENTS.news[0].summary, /记住/);
+  assert.equal(ANNOUNCEMENTS.news[0].isLatest, true);
+  assert.equal(ANNOUNCEMENTS.news.filter((item) => item.isLatest).length, 1);
+  assert.match(ANNOUNCEMENTS.news[0].title, /评课社区/);
+  assert.equal(
+    ANNOUNCEMENTS.news.some((item) => /界面优化|快捷筛选/.test(item.title) && /记住/.test(item.summary)),
+    true,
+  );
   assert.equal(ANNOUNCEMENTS.news.some((item) => /公告栏上线/.test(item.title)), true);
   assert.match(ANNOUNCEMENTS.news.map((item) => item.summary).join('\n'), /2,782/);
   assert.equal(new Set(ANNOUNCEMENTS.news.map((item) => item.id)).size, ANNOUNCEMENTS.news.length);
