@@ -47,6 +47,9 @@ import {
   sortResources,
 } from '../site/assets/search.mjs';
 
+const modeButtonsPattern =
+  /<button\s+type="button"\s+class="icon-circle-btn mode-icon-btn"\s+data-mode-toggle\s+aria-pressed="false"\s+aria-label="切换简洁或详细模式"\s+hidden\s*>[\s\S]*<button\s+type="button"\s+class="icon-circle-btn theme-icon-btn"\s+data-theme-toggle\s+aria-label="切换外观主题"\s+hidden\s*>/;
+
 function examResource({ id, years, title = '试题', locations = [] }) {
   return {
     id,
@@ -511,7 +514,7 @@ test('首页筛选结构：顶栏圆按钮、单一清除叉、学科抽屉与�
   assert.match(html, /<div class="filter-groups mode-detail">/);
   assert.match(
     html,
-    /<button type="button" id="tag-toggle" class="tag-drawer-toggle" aria-expanded="false" aria-controls="tag-drawer">/,
+    /<button\s+type="button"\s+id="tag-toggle"\s+class="tag-drawer-toggle"\s+aria-expanded="false"\s+aria-controls="tag-drawer"\s*>/,
   );
   assert.match(
     html,
@@ -519,21 +522,18 @@ test('首页筛选结构：顶栏圆按钮、单一清除叉、学科抽屉与�
   );
   assert.match(
     html,
-    /<div id="tag-options" class="tag-options" role="group" aria-labelledby="tag-group-label"><\/div>/,
+    /<div\s+id="tag-options"\s+class="tag-options"\s+role="group"\s+aria-labelledby="tag-group-label"\s*><\/div>/,
   );
   assert.match(html, /本站整理的学科标签，支持多选/);
   assert.match(html, /name="status" value="with" checked/);
   assert.doesNotMatch(html, /name="status" value="without" checked/);
-  assert.match(html, /name="status" value="without">/);
+  assert.match(html, /name="status"\s+value="without"\s*\/?>/);
   assert.doesNotMatch(html, /name="access"|id="access"/);
   assert.match(html, /id="clear-search"[^>]*aria-label="清除搜索与筛选"/);
   assert.match(html, /id="show-without-courses"/);
   assert.doesNotMatch(html, /id="clear-filters"|id="no-results-clear"/);
   assert.match(html, /<nav id="pagination" class="pagination" aria-label="课程结果翻页" hidden>/);
-  assert.match(
-    html,
-    /<button type="button" class="icon-circle-btn mode-icon-btn" data-mode-toggle aria-pressed="false" aria-label="切换简洁或详细模式" hidden>[\s\S]*<button type="button" class="icon-circle-btn theme-icon-btn" data-theme-toggle aria-label="切换外观主题" hidden>/,
-  );
+  assert.match(html, modeButtonsPattern);
   assert.match(
     html,
     /<dl id="site-stats" class="site-stats" aria-label="访问统计" hidden>[\s\S]*<div class="stat-pill" data-stat-item="repo_views_14d" hidden>[\s\S]*<dt>仓库浏览（近 14 天）<\/dt>[\s\S]*<dd data-stat-value="repo_views_14d"><\/dd>[\s\S]*<div class="stat-pill" data-stat-item="site_total_views" hidden>[\s\S]*<dt>网站累计浏览<\/dt>[\s\S]*<dd data-stat-value="site_total_views"><\/dd>/,
@@ -1098,10 +1098,7 @@ test('课程详情页结构与模式脚本', async () => {
   const html = await readFile(new URL('../site/course.html', import.meta.url), 'utf8');
   assert.match(html, /<div id="resource-sections"><\/div>/);
   assert.match(html, /<section id="not-found" class="empty-state" hidden/);
-  assert.match(
-    html,
-    /<button type="button" class="icon-circle-btn mode-icon-btn" data-mode-toggle aria-pressed="false" aria-label="切换简洁或详细模式" hidden>[\s\S]*<button type="button" class="icon-circle-btn theme-icon-btn" data-theme-toggle aria-label="切换外观主题" hidden>/,
-  );
+  assert.match(html, modeButtonsPattern);
   assert.match(
     html,
     /<dl id="site-stats" class="site-stats" aria-label="访问统计" hidden>[\s\S]*<dt>仓库浏览（近 14 天）<\/dt>[\s\S]*<dd data-stat-value="repo_views_14d"><\/dd>[\s\S]*<dt>网站累计浏览<\/dt>[\s\S]*<dd data-stat-value="site_total_views"><\/dd>/,
@@ -1157,10 +1154,7 @@ test('来源页预留统计槽位在无数据时隐藏、有数据时独立展�
     emptyHtml,
     /<div class="stat-pill" data-stat-item="site_total_views" hidden>[\s\S]*<dt>网站累计浏览<\/dt>[\s\S]*<dd data-stat-value="site_total_views"><\/dd>/,
   );
-  assert.match(
-    emptyHtml,
-    /<button type="button" class="icon-circle-btn mode-icon-btn" data-mode-toggle aria-pressed="false" aria-label="切换简洁或详细模式" hidden>[\s\S]*<button type="button" class="icon-circle-btn theme-icon-btn" data-theme-toggle aria-label="切换外观主题" hidden>/,
-  );
+  assert.match(emptyHtml, modeButtonsPattern);
 
   const filledCatalog = buildCatalog({
     ...baseDataset,
@@ -1256,7 +1250,7 @@ test('公告栏入口图标、配置数据与衍生项目边界', async () => {
   });
 
   const togglePattern =
-    /<button type="button" class="icon-circle-btn announcement-toggle" aria-label="公告栏" title="公告栏" aria-haspopup="dialog" aria-expanded="false" aria-controls="announcements" hidden>[\s\S]*?<rect x="2\.75" y="6\.25" width="14\.5" height="10\.75" rx="2"><\/rect>/;
+    /<button\s+type="button"\s+class="icon-circle-btn announcement-toggle"\s+aria-label="公告栏"\s+title="公告栏"\s+aria-haspopup="dialog"\s+aria-expanded="false"\s+aria-controls="announcements"\s+hidden\s*>[\s\S]*?<rect\s+x="2\.75"\s+y="6\.25"\s+width="14\.5"\s+height="10\.75"\s+rx="2"\s*><\/rect>/;
   assert.match(indexHtml, togglePattern);
   assert.match(courseHtml, togglePattern);
   assert.match(sourcesHtml, togglePattern);

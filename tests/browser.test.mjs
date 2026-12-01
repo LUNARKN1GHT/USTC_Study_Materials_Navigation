@@ -1482,6 +1482,8 @@ test(
         );
       }
 
+      // 原生 Escape 关闭对话框需要当前页面有焦点。
+      await cdp.send('Page.bringToFront');
       await cdp.send('Input.dispatchKeyEvent', {
         type: 'keyDown',
         key: 'Escape',

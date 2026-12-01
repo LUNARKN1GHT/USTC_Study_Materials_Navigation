@@ -43,6 +43,12 @@ docs/sources-and-search.md   构建生成：来源、检索记录与致谢
 
 `data/with-resources/`、`data/without-resources/`、`data/agent/`、`data/generated-files.json`、`docs/sources-and-search.md` 与 `dist/`（含 `dist/sources.html`）由 `npm run build` 生成。构建按清单仅增删自有产物，忽略清单外文件；请勿手工修改或搬动。
 
+## 代码格式
+
+仓库使用锁定版本的 Prettier 格式化手写 JS、HTML、CSS、YAML、Markdown 和 JSON。用 `npm ci` 安装开发依赖，运行 `npm run format` 写入格式调整，运行 `npm run format:check` 检查。格式统一为两空格缩进、LF 换行和文件末尾换行。
+
+`.prettierignore` 排除构建产物、本地数据快照、npm 锁文件和 JSONL 日志。`data/research-log.jsonl` 每行写一条记录。构建脚本直接将生成的 JSON 写为 UTF-8，使用两空格缩进和末尾换行。
+
 ## 数据文件
 
 | 文件                        | 结构与约束                                                                                                                                                           |
@@ -146,7 +152,7 @@ npm run monitor -- --publish
 
 ## Agent 与程序读取
 
-仓库与发布站点均提供 `data/agent/index.json`（全量课号、课名、收录状态）、`data/agent/course-counts.json`（仅含已收录资料课号与资料条数的紧凑映射 `{"schema_version":1,"counts":{"<课号>":<条数>}}`，面向外部站点轻量集成）及 `data/agent/courses/<文件名>.json`（单门课程的正式资料、出处、入口及来源名称），站点路径位于 `dist/data/agent/`。已知课号可直接读取单课文件，三者均含 `schema_version`。
+仓库与发布站点均提供 `data/agent/index.json`（全量课号、课名、收录状态）、`data/agent/course-counts.json`（`counts` 仅包含已收录资料的课号及其资料条数，供外部站点集成）及 `data/agent/courses/<文件名>.json`（单门课程的正式资料、出处、入口及来源名称）。已知课号可直接读取单课文件，三者均含 `schema_version`。构建将这些 JSON 直接复制到 `dist/data/agent/`。
 
 文件名规则为 `encodeURIComponent(code) + '.json'`（如 `229001.json`、`PHYS1008B%2B.json`）；经 HTTP 读取时路径须再编码一次（如 `PHYS1008B%252B.json`）。`download_url` 仅在确实登记时有值，禁止由 `page_url` 推断拼接；`has_resources: false` 表示暂未收录。
 

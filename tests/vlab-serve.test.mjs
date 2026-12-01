@@ -12,7 +12,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import os from 'node:os';
@@ -34,7 +34,8 @@ function utcDay(offsetDays = 0) {
 /* ------------------------------------------------------------------ */
 
 async function createRelease() {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'yexi-vlab-'));
+  // Node 解析模块 URL 时会展开临时目录路径中的符号链接。
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'yexi-vlab-')));
   const release = path.join(root, 'release');
   await cp(path.join(ROOT, 'scripts'), path.join(release, 'scripts'), { recursive: true });
   await mkdir(path.join(release, 'dist', 'assets'), { recursive: true });

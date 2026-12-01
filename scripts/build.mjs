@@ -1101,7 +1101,7 @@ async function main() {
         })),
       },
     ],
-    ['data/agent/course-counts.json', buildCourseCountsIndex(catalog), { compact: true }],
+    ['data/agent/course-counts.json', buildCourseCountsIndex(catalog)],
   ];
   const sourceNames = new Map(catalog.sources.map(({ id, name }) => [id, name]));
   for (const course of catalog.courses) {
@@ -1154,12 +1154,8 @@ async function main() {
   for (const file of partitions.files) {
     await writeJson(absolute(toPosix(file.path)), file.data);
   }
-  for (const [file, data, options] of agentFiles) {
-    if (options?.compact) {
-      await writeText(absolute(file), `${JSON.stringify(data)}\n`);
-    } else {
-      await writeJson(absolute(file), data);
-    }
+  for (const [file, data] of agentFiles) {
+    await writeJson(absolute(file), data);
     const target = absolute(`dist/${file}`);
     await mkdir(path.dirname(target), { recursive: true });
     await copyFile(absolute(file), target);
