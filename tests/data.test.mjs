@@ -47,6 +47,8 @@ import {
   writeJsonAtomic,
 } from '../scripts/lib/data.mjs';
 import { buildCatalog, buildCourseCountsIndex } from '../scripts/build.mjs';
+import { buildPageData } from '../scripts/lib/page-data.mjs';
+import { filterCourses } from '../site/assets/search.mjs';
 
 /* ------------------------------------------------------------------ */
 /* Fixtures                                                            */
@@ -1493,4 +1495,30 @@ test('buildCourseCountsIndex 仅输出有资料课程的课号与资料条数', 
       'PHYS1008B+': 1,
     },
   });
+});
+
+test('首页可筛公历试题年份；单课文件保留所需巡检而不带别课资料', () => {
+  const data = validData();
+  const question = 'https://example.com/exams/2024.pdf';
+  const otherQuestion = 'https://example.com/exams/2016.pdf';
+  data.resources = [
+    makeResource({ id: 'known-year', course_codes: ['001001'], coverage: plainCoverage({ years: [2024] }),
+      locations: [makeLocation({ download_url: question })] }),
+    makeResource({ id: 'academic-year', course_codes: ['001001'],
+      coverage: plainCoverage({ years: [], academic_years: ['2016-2017'] }) }),
+    makeResource({ id: 'other-course', course_codes: ['PHYS1008B+'], coverage: plainCoverage({ years: [2016] }),
+      locations: [makeLocation({ download_url: otherQuestion })] }),
+  ];
+  data.monitoring.links = [question, otherQuestion].map((url) => ({ url, status: 'reachable', http_status: 200 }));
+  const { index, courseFiles, courseData } = buildPageData(buildCatalog(data));
+  const codes = (year) => filterCourses(index.courses, { type: 'exams', year }).map(({ code }) => code);
+  assert.deepEqual(codes('2024'), ['001001']);
+  assert.deepEqual(codes('2016'), ['PHYS1008B+']);
+  assert.deepEqual(codes('unknown'), ['001001']);
+  assert.deepEqual(index.exam_years, { years: [2024, 2016], unknown: true });
+  assert.equal(JSON.stringify(index).includes(question), false);
+  const detail = courseData(courseFiles.get('data/site/courses/001001.json'));
+  assert.equal(detail.links[question].status, 'reachable');
+  assert.equal(Object.hasOwn(detail.links, otherQuestion), false);
+  assert.deepEqual(detail.course.resources.map(({ id }) => id), ['known-year', 'academic-year']);
 });

@@ -5,7 +5,7 @@
  *   data/generated-files.json（本构建自己的产物清单）
  *   docs/sources-and-search.md（来源、检索记录与致谢）
  *   data/agent/（课程名索引与逐课资料；同时发布到 dist/data/agent/）
- *   dist/（站点、catalog.json、sources.html）
+ *   dist/（站点、首页索引、单课详情、兼容目录与 sources.html）
  *
  * 只更新清单列出的自有文件；不联网、不抓取资料、不执行来源项目代码。
  */
@@ -46,6 +46,7 @@ import {
   normalizedHttpUrl,
   summarizeLinkCoverage,
 } from './lib/link-coverage.mjs';
+import { buildPageData } from './lib/page-data.mjs';
 import {
   safeExternalUrl,
   sortResources,
@@ -1041,6 +1042,7 @@ async function main() {
   }
 
   const catalog = buildCatalog(dataset);
+  const pageData = buildPageData(catalog);
   const report = buildReport(dataset, catalog, partitions);
   const docs = renderDocs(report);
   const sourcesHtml = renderSourcesHtml(report);
@@ -1070,18 +1072,21 @@ async function main() {
     ...agentFiles.flatMap(([file]) => [file, `dist/${file}`]),
     DOCS_RELATIVE,
     'dist/data/catalog.json',
+    'dist/data/site/index.json',
+    ...Array.from(pageData.courseFiles.keys(), (file) => `dist/${file}`),
     ...(!selfHosted ? ['dist/data/repo-traffic.json'] : []),
     'dist/sources.html',
     'dist/.nojekyll',
     ...siteFiles.map((file) => `dist/${file}`),
   ].sort();
+  const generatedSet = new Set(generated);
 
   const oldManifest = await loadGeneratedManifest(ROOT);
   const stale = oldManifest.filter(
     (relativePath) =>
       typeof relativePath === 'string' &&
       isOwnedGeneratedPath(relativePath) &&
-      !generated.includes(relativePath),
+      !generatedSet.has(relativePath),
   );
   for (const relativePath of stale) {
     await rm(absolute(relativePath), { force: true });
@@ -1124,6 +1129,11 @@ async function main() {
     else await copyFile(source, target);
   }
   await writeJson(path.join(DIST_DIR, 'data', 'catalog.json'), catalog);
+  await writeText(absolute('dist/data/site/index.json'), `${JSON.stringify(pageData.index)}\n`);
+  await mkdir(absolute('dist/data/site/courses'), { recursive: true });
+  for (const [file, course] of pageData.courseFiles) {
+    await writeFile(absolute(`dist/${file}`), `${JSON.stringify(pageData.courseData(course))}\n`, 'utf8');
+  }
   if (!selfHosted) {
     const { repo_views_yesterday, repo_views_date_utc, repo_views_14d, collected_at } = catalog.stats;
     await writeJson(path.join(DIST_DIR, 'data', 'repo-traffic.json'), {
@@ -1144,7 +1154,7 @@ async function main() {
   console.log(`  课程 ${catalog.counts.courses} 门（已收录 ${catalog.counts.with_resources}，暂未收录 ${catalog.counts.without_resources}）`);
   console.log(`  资料 ${catalog.counts.resources} 条；实际引用来源 ${catalog.sources.length} 个；标签 ${catalog.tags.length} 个`);
   console.log(`  检索记录 ${report.logCount} 条${report.incomplete.length > 0 ? `；待补检索 ${report.incomplete.length} 门` : '；三条检索路径均已记录'}`);
-  console.log(`  分区文件 ${partitions.files.length} 个；站点文件 ${siteFiles.length} 个；dist/data/catalog.json 与 dist/sources.html 已生成`);
+  console.log(`  分区文件 ${partitions.files.length} 个；站点文件 ${siteFiles.length} 个；已生成首页索引、${pageData.courseFiles.size} 份单课详情及兼容目录`);
   if (report.checkedAt) {
     console.log(`  外链巡检：${report.checkedAt}；${healthScopeText(report.health)}；${healthCountsText(report.health)}`);
   } else {
