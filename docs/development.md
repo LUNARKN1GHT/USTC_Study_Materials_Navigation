@@ -144,7 +144,7 @@ npm run monitor -- --publish
 - 发布工作流在构建前从 `monitoring-data` 加载快照并执行 `npm run validate -- --strict-research --require-monitoring`；本地与普通 PR 支持离线构建。
 - `dist/data/site/index.json` 供首页搜索：列出课号、课名、分类、标签、收录状态、分类型计数与试题公历年份，附全站汇总与访问统计，不含单条资料明细。
 - `dist/data/site/courses/<文件名>.json` 供详情页：每门课一个独立文件，含该课的资料、所需标签和来源名称、相关外链检查结果及页脚统计。文件名用 `encodeURIComponent` 编码归一化后的课号（NFKC、折叠空白、转小写），经 HTTP 读取时将文件名再编码一次。
-- `dist/data/catalog.json` 继续以原路径、原结构发布，供旧版页面和已有使用方过渡；新页面不再请求它。它不是评课社区的接口。下架前须单独确认没有使用方依赖。
+- 不再发布旧的 `dist/data/catalog.json`。浏览器使用上述页面文件，外部程序使用下文列出的 `data/agent/` 接口。
 
 ## Agent 与程序读取
 
@@ -154,7 +154,7 @@ npm run monitor -- --publish
 
 评课社区从 GitHub Pages 读取 [`course-counts.json`](https://twinjades.github.io/USTC_Study_Materials_Navigation/data/agent/course-counts.json)，一次获取有资料的课号和条数，不再请求单课 JSON（[评课社区 #91](https://github.com/USTC-iCourse/ustc-course/pull/91)）。全量课号索引和单课 JSON 继续供 Agent 和其他使用方读取。这三类文件的公开地址和字段含义不随站内页面拆分而变。
 
-交互指引见 [查找中科大课程资料 Skill](../skills/ustc-course-materials/SKILL.md)；Agent 检索请优先读取 `data/agent/`，而非拉取全量 `catalog.json`。
+交互指引见 [查找中科大课程资料 Skill](../skills/ustc-course-materials/SKILL.md)。
 
 ## 搜索与 URL 参数
 

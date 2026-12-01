@@ -1071,7 +1071,6 @@ async function main() {
     ...partitions.files.map((file) => toPosix(file.path)),
     ...agentFiles.flatMap(([file]) => [file, `dist/${file}`]),
     DOCS_RELATIVE,
-    'dist/data/catalog.json',
     'dist/data/site/index.json',
     ...Array.from(pageData.courseFiles.keys(), (file) => `dist/${file}`),
     ...(!selfHosted ? ['dist/data/repo-traffic.json'] : []),
@@ -1128,7 +1127,6 @@ async function main() {
     }
     else await copyFile(source, target);
   }
-  await writeJson(path.join(DIST_DIR, 'data', 'catalog.json'), catalog);
   await writeText(absolute('dist/data/site/index.json'), `${JSON.stringify(pageData.index)}\n`);
   await mkdir(absolute('dist/data/site/courses'), { recursive: true });
   for (const [file, course] of pageData.courseFiles) {
@@ -1154,7 +1152,7 @@ async function main() {
   console.log(`  课程 ${catalog.counts.courses} 门（已收录 ${catalog.counts.with_resources}，暂未收录 ${catalog.counts.without_resources}）`);
   console.log(`  资料 ${catalog.counts.resources} 条；实际引用来源 ${catalog.sources.length} 个；标签 ${catalog.tags.length} 个`);
   console.log(`  检索记录 ${report.logCount} 条${report.incomplete.length > 0 ? `；待补检索 ${report.incomplete.length} 门` : '；三条检索路径均已记录'}`);
-  console.log(`  分区文件 ${partitions.files.length} 个；站点文件 ${siteFiles.length} 个；已生成首页索引、${pageData.courseFiles.size} 份单课详情及兼容目录`);
+  console.log(`  分区文件 ${partitions.files.length} 个；站点文件 ${siteFiles.length} 个；已生成首页索引及 ${pageData.courseFiles.size} 份单课详情`);
   if (report.checkedAt) {
     console.log(`  外链巡检：${report.checkedAt}；${healthScopeText(report.health)}；${healthCountsText(report.health)}`);
   } else {
