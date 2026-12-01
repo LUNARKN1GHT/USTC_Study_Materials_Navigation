@@ -152,7 +152,7 @@ npm run monitor -- --publish
 
 文件名规则为 `encodeURIComponent(code) + '.json'`（如 `229001.json`、`PHYS1008B%2B.json`）；经 HTTP 读取时路径须再编码一次（如 `PHYS1008B%252B.json`）。`download_url` 仅在确实登记时有值，禁止由 `page_url` 推断拼接；`has_resources: false` 表示暂未收录。
 
-评课社区在切换到 `course-counts.json` 前，仍读取 `index.json` 和 `courses/<文件名>.json`。这三类文件的公开地址和字段含义不随站内页面拆分而变。
+评课社区从 GitHub Pages 读取 [`course-counts.json`](https://twinjades.github.io/USTC_Study_Materials_Navigation/data/agent/course-counts.json)，一次获取有资料的课号和条数，不再请求单课 JSON（[评课社区 #91](https://github.com/USTC-iCourse/ustc-course/pull/91)）。全量课号索引和单课 JSON 继续供 Agent 和其他使用方读取。这三类文件的公开地址和字段含义不随站内页面拆分而变。
 
 交互指引见 [查找中科大课程资料 Skill](../skills/ustc-course-materials/SKILL.md)；Agent 检索请优先读取 `data/agent/`，而非拉取全量 `catalog.json`。
 
