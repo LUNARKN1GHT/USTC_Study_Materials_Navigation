@@ -152,10 +152,10 @@ npm run monitor -- --publish
 
 ## Agent 与程序读取
 
-这三种 JSON 都在仓库的 `data/agent/` 下，构建时会复制到 `dist/data/agent/`。每份文件都有 `schema_version`。
+这三种 JSON 都在仓库的 `data/agent/` 下，构建时会复制到 `dist/data/agent/`。不用克隆仓库，也可以从发布站点的 `data/agent/` 读取这些文件。每份文件都有 `schema_version`。
 
 - `index.json`：查全部课号、课名和收录状态。
-- `course-counts.json`：查各门课有几条资料，只列已有资料的课号。例如 `{"schema_version":1,"counts":{"MATH1006":71}}` 表示 `MATH1006` 有 71 条资料。
+- [`course-counts.json`](https://twinjades.github.io/USTC_Study_Materials_Navigation/data/agent/course-counts.json)：查各门课有几条资料，只列已有资料的课号。例如 `{"schema_version":1,"counts":{"MATH1006":71}}` 表示 `MATH1006` 有 71 条资料。
 - `courses/<文件名>.json`：已知课号时，直接读取这门课的正式资料、出处、入口和来源名称。
 
 文件名规则为 `encodeURIComponent(code) + '.json'`（如 `229001.json`、`PHYS1008B%2B.json`）；经 HTTP 读取时路径须再编码一次（如 `PHYS1008B%252B.json`）。`download_url` 仅在确实登记时有值，禁止由 `page_url` 推断拼接；`has_resources: false` 表示暂未收录。
