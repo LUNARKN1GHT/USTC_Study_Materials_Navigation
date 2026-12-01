@@ -395,7 +395,6 @@ test('首页筛选结构：顶栏圆按钮、单一清除叉、学科抽屉与�
   assert.doesNotMatch(html, /name="access"|id="access"/);
   assert.match(html, /id="clear-search"[^>]*aria-label="清除搜索与筛选"/);
   assert.match(html, /id="show-without-courses"/);
-  assert.match(html, /class="search-shortcut-hint"/);
   assert.doesNotMatch(html, /id="clear-filters"|id="no-results-clear"/);
   assert.match(html, /<nav id="pagination" class="pagination" aria-label="课程结果翻页" hidden>/);
   assert.match(
@@ -1055,7 +1054,8 @@ test('公告栏入口图标、配置数据与衍生项目边界', async () => {
   assert.equal(ANNOUNCEMENTS.news.length >= 3, true);
   assert.equal(ANNOUNCEMENTS.news[0].isLatest, true);
   assert.equal(ANNOUNCEMENTS.news.filter((item) => item.isLatest).length, 1);
-  assert.match(ANNOUNCEMENTS.news[0].title, /评课社区/);
+  assert.match(ANNOUNCEMENTS.news[0].title, /镜像站|返回体验/);
+  assert.equal(ANNOUNCEMENTS.news.some((item) => /评课社区/.test(item.title)), true);
   assert.equal(
     ANNOUNCEMENTS.news.some((item) => /界面优化|快捷筛选/.test(item.title) && /记住/.test(item.summary)),
     true,

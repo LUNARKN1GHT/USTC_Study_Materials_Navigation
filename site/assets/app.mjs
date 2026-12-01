@@ -39,6 +39,7 @@ import { classifyHealth, HEALTH_EVIDENCE_LABELS } from './health-evidence.mjs';
 
 const HEALTH_NOW = Date.now();
 const STORAGE_KEY_INDEX_STATUS = 'ustc-course-nav.index.status';
+const STORAGE_KEY_INDEX_SEARCH = 'ustc-course-nav.index.search';
 const DEFAULT_INDEX_STATUS = 'with';
 const PERSISTED_INDEX_STATUSES = ['all', 'with', 'without'];
 const STORAGE_KEY_COURSE_ONLY_SOLUTION = 'ustc-course-nav.course.only-solution';
@@ -63,6 +64,36 @@ function saveIndexStatus(status) {
     localStorage.setItem(STORAGE_KEY_INDEX_STATUS, status);
   } catch {
     // 存储不可用时仅在当前页生效。
+  }
+}
+
+function readSavedIndexSearch() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY_INDEX_SEARCH);
+    if (!raw || !raw.startsWith('?')) return '';
+    const normalized = new URLSearchParams(raw.slice(1)).toString();
+    return normalized ? `?${normalized}` : '';
+  } catch {
+    return '';
+  }
+}
+
+function saveIndexSearch(search) {
+  try {
+    const raw = typeof search === 'string' && search.startsWith('?') ? search.slice(1) : '';
+    const normalized = raw ? new URLSearchParams(raw).toString() : '';
+    if (normalized) sessionStorage.setItem(STORAGE_KEY_INDEX_SEARCH, `?${normalized}`);
+    else sessionStorage.removeItem(STORAGE_KEY_INDEX_SEARCH);
+  } catch {
+    // 存储不可用时仅在当前页生效。
+  }
+}
+
+function applySavedIndexBackLinks() {
+  const savedSearch = readSavedIndexSearch();
+  if (!savedSearch) return;
+  for (const link of document.querySelectorAll('.breadcrumb a[href="./"], #not-found a[href="./"]')) {
+    link.href = `./${savedSearch}`;
   }
 }
 
@@ -206,9 +237,10 @@ function renderSiteStats(stats) {
   const container = document.getElementById('site-stats');
   if (!container) return;
   const keys = ['repo_views_yesterday', 'repo_views_14d', 'site_views_yesterday', 'site_total_views', 'collected_at'];
-  let visibleCount = 0;
+  const selfHosted = document.querySelector('[data-self-hosted-stats]') !== null;
 
   for (const key of keys) {
+    if (selfHosted && (key === 'site_views_yesterday' || key === 'site_total_views')) continue;
     const item = container.querySelector(`[data-stat-item="${key}"]`);
     const valueNode = container.querySelector(`[data-stat-value="${key}"]`);
     if (!item || !valueNode) continue;
@@ -223,9 +255,8 @@ function renderSiteStats(stats) {
         : date ? '暂无数据' : null;
     valueNode.textContent = text ?? '';
     item.hidden = !text;
-    if (text) visibleCount += 1;
   }
-  container.hidden = visibleCount === 0;
+  container.hidden = !container.querySelector('[data-stat-item]:not([hidden])');
 }
 
 /* ============================== 首页 ============================== */
@@ -298,6 +329,7 @@ function initIndex(catalog) {
     }).toString();
     history.replaceState(null, '', url);
   }
+  saveIndexSearch(location.search);
   const hasInitialUrlFilters =
     hasInitialExplicitStatus || serializeFilters({ ...initial, status: 'all' }).toString() !== '';
   const isInitiallyDetailed = document.body.dataset.mode === 'detailed';
@@ -487,6 +519,7 @@ function initIndex(catalog) {
 
   window.addEventListener('popstate', () => {
     page = 1;
+    saveIndexSearch(location.search);
     const { filters, hasExplicitStatus } = resolveIndexFilters(new URLSearchParams(location.search));
     if (hasExplicitStatus || serializeFilters({ ...filters, status: 'all' }).toString() !== '') {
       expandHero({ animate: false });
@@ -740,6 +773,7 @@ function initIndex(catalog) {
       url.search = params.toString();
       if (push) history.pushState(null, '', url);
       else history.replaceState(null, '', url);
+      saveIndexSearch(url.search);
     }
   }
 }
@@ -1522,6 +1556,9 @@ function renderHealth(entry, labels) {
 /* ============================== 启动 ============================== */
 
 async function main() {
+  if (document.body.dataset.page === 'course') {
+    applySavedIndexBackLinks();
+  }
   if (document.body.dataset.page === 'index' && document.body.dataset.mode !== 'detailed' && !location.search) {
     document.body.dataset.hero = 'centered';
   }
