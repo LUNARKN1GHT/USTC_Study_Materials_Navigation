@@ -45,16 +45,16 @@ docs/sources-and-search.md   构建生成：来源、检索记录与致谢
 
 ## 数据文件
 
-| 文件 | 结构与约束 |
-| --- | --- |
-| `data/courses.json` | `[{code, name}]`，仅此两字段，按 `code` 升序；保留前导零与 `+` |
-| `data/course-metadata.json` | 以课号为键：`{kind, tags, basis_url, basis_note}`；`kind` 为 `common / general / professional`，`tags` 为非空学科 ID 数组 |
-| `data/tags.json` | `[{id, label}]`，须匹配 `data.mjs` 内置学科枚举（未使用标签会触发告警），禁止 `other / 其他` |
-| `data/resources.json` | 正式资料条目数组，结构与规则见下 |
-| `data/sources.json` | `[{id, name, url, maintainer, kind, github, notes}]`；`kind` 为 `repository / website / index / tool / stub / mirror`，`github` 为 `{owner, repo, branch}` 或 `null` |
-| `data/research-log.jsonl` | 每行一条实际检索记录，11 个字段见下 |
-| `data/monitoring.json` | `monitoring-data` 分支唯一文件（本地同路径由 `.gitignore` 忽略）；`links` 存逐 URL 检查结果，`repositories` 以 `source_id` 为键存文件基线 |
-| `data/generated-files.json` | 构建维护的自有产物清单 `{files: […]}`（仓库相对 POSIX 路径） |
+| 文件                        | 结构与约束                                                                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/courses.json`         | `[{code, name}]`，仅此两字段，按 `code` 升序；保留前导零与 `+`                                                                                                       |
+| `data/course-metadata.json` | 以课号为键：`{kind, tags, basis_url, basis_note}`；`kind` 为 `common / general / professional`，`tags` 为非空学科 ID 数组                                            |
+| `data/tags.json`            | `[{id, label}]`，须匹配 `data.mjs` 内置学科枚举（未使用标签会触发告警），禁止 `other / 其他`                                                                         |
+| `data/resources.json`       | 正式资料条目数组，结构与规则见下                                                                                                                                     |
+| `data/sources.json`         | `[{id, name, url, maintainer, kind, github, notes}]`；`kind` 为 `repository / website / index / tool / stub / mirror`，`github` 为 `{owner, repo, branch}` 或 `null` |
+| `data/research-log.jsonl`   | 每行一条实际检索记录，11 个字段见下                                                                                                                                  |
+| `data/monitoring.json`      | `monitoring-data` 分支唯一文件（本地同路径由 `.gitignore` 忽略）；`links` 存逐 URL 检查结果，`repositories` 以 `source_id` 为键存文件基线                            |
+| `data/generated-files.json` | 构建维护的自有产物清单 `{files: […]}`（仓库相对 POSIX 路径）                                                                                                         |
 
 资料条目示例：
 
@@ -158,14 +158,14 @@ npm run monitor -- --publish
 
 筛选维度间取交集（AND），学科标签组内取并集（OR）；资料类型与试题年份须由同一条资料满足。
 
-| 参数 | 取值 |
-| --- | --- |
-| `q` | 课程代码或名称 |
-| `kind` | `all / common / general / professional` |
-| `tag` | 可重复；学科 ID |
-| `type` | `all / exams / homework / study / books / projects`；旧 `lectures / notes / open_book / guides` 解析为 `study` |
-| `year` | 仅 `type=exams` 时生效：四位公历年份或 `unknown` |
-| `status` | `all / with / without / none`（`none` 表示两项均未勾选，返回零结果） |
+| 参数     | 取值                                                                                                           |
+| -------- | -------------------------------------------------------------------------------------------------------------- |
+| `q`      | 课程代码或名称                                                                                                 |
+| `kind`   | `all / common / general / professional`                                                                        |
+| `tag`    | 可重复；学科 ID                                                                                                |
+| `type`   | `all / exams / homework / study / books / projects`；旧 `lectures / notes / open_book / guides` 解析为 `study` |
+| `year`   | 仅 `type=exams` 时生效：四位公历年份或 `unknown`                                                               |
+| `status` | `all / with / without / none`（`none` 表示两项均未勾选，返回零结果）                                           |
 
 未知参数或枚举值忽略，旧 `access` 参数自动从地址栏清理。表单提交写入 `pushState`，输入或勾选使用 `replaceState`。外链仅允许 `http / https`。
 
@@ -196,6 +196,7 @@ npm run monitor -- --publish
 - `--publish`：写入固定 Issue 通知，基于起始文件 SHA 更新 `monitoring-data` 分支并同步本地快照（并发冲突时中止以保留远端更新，仅操作数据分支）。
 
 外链与仓库检测规则：
+
 - **HTTP 检查**：15 秒超时、总并发 4、按实际请求主机每域 1 并发；先 `HEAD`，不支持（`405 / 501`）时改用有限字节 `GET`；最多 5 跳，每跳重新校验公开 `http / https` 并将连接绑定到已校验 DNS 地址。`401 / 403 / 429`、登录跳转、超时、网络错误、5xx 记 `unknown`；`404 / 410` 记 `missing`；正常 2xx 且未识别登录 / 错误页记 `reachable`。
 - **证据分类与投影**：`site/assets/health-evidence.mjs` 的 `classifyHealth` 将记录分为 6 类（`unchecked / preflight / no_response / auth / missing / responded`，对应「从未检查」「预检未放行」「请求无响应」「需登录或认证」「确认 404/410」「已响应」）；`scripts/lib/link-coverage.mjs` 将其投影到站点实际引用的 URL（未引用记录单列为历史条目）。若全部 URL 均停在安全预检且既有基线包含最终 HTTP 响应证据，写入模式保留原基线（`publish` 同时跳过 Issue 通知）。
 - **GitHub 仓库监控**：仅读取登记的固定 `branch`；head 未变时跳过，变化时按 `path + SHA` 对比完整文件树（遇 `truncated` 逐子树拉取），写入固定 Issue「资料来源变化待核验」，通知分块全部成功后才推进对应基线。
