@@ -41,7 +41,7 @@ docs/sources-and-search.md   构建生成：来源、检索记录与致谢
 .github/workflows/           PR 校验、Pages 部署、周维护与每日流量归档
 ```
 
-`data/with-resources/`、`data/without-resources/`、`data/agent/`、`data/generated-files.json`、`docs/sources-and-search.md` 与 `dist/`（含 `dist/sources.html`）由 `npm run build` 生成。构建按清单仅增删自有产物，忽略清单外文件；请勿手工修改或搬动。
+`data/with-resources/`、`data/without-resources/`、`data/agent/`、`docs/sources-and-search.md` 与 `dist/`（含 `dist/sources.html`）由 `npm run build` 生成。构建只增删这些自有目录内的产物，本次未生成的文件会被清理；这些目录请勿手工修改或搬动。
 
 ## 数据文件
 
@@ -54,7 +54,6 @@ docs/sources-and-search.md   构建生成：来源、检索记录与致谢
 | `data/sources.json` | `[{id, name, url, maintainer, kind, github, notes}]`；`kind` 为 `repository / website / index / tool / stub / mirror`，`github` 为 `{owner, repo, branch}` 或 `null` |
 | `data/research-log.jsonl` | 每行一条实际检索记录，11 个字段见下 |
 | `data/monitoring.json` | `monitoring-data` 分支唯一文件（本地同路径由 `.gitignore` 忽略）；`links` 存逐 URL 检查结果，`repositories` 以 `source_id` 为键存文件基线 |
-| `data/generated-files.json` | 构建维护的自有产物清单 `{files: […]}`（仓库相对 POSIX 路径） |
 
 资料条目示例：
 
@@ -140,7 +139,7 @@ npm run monitor -- --publish
 ```
 
 - `validate`：离线检查重复代码 / ID、悬空引用、未知枚举、必需值空白、类别互斥与学科标签；默认将三路径未齐记为警告，`--strict-research` 升级为错误。
-- `build`：先执行非严格校验，通过后生成分区、`docs/sources-and-search.md`、`data/agent/`、页面数据与全部站点文件（输出无构建时间戳，排序与清单稳定）。
+- `build`：先执行非严格校验，通过后生成分区、`docs/sources-and-search.md`、`data/agent/`、页面数据与全部站点文件（输出无构建时间戳，排序稳定）。
 - 发布工作流在构建前从 `monitoring-data` 加载快照并执行 `npm run validate -- --strict-research --require-monitoring`；本地与普通 PR 支持离线构建。
 - `dist/data/site/index.json` 供首页搜索：列出课号、课名、分类、标签、收录状态、分类型计数与试题公历年份，附全站汇总与访问统计，不含单条资料明细。
 - `dist/data/site/courses/<文件名>.json` 供详情页：每门课一个独立文件，含该课的资料、所需标签和来源名称、相关外链检查结果及页脚统计。文件名用 `encodeURIComponent` 编码归一化后的课号（NFKC、折叠空白、转小写），经 HTTP 读取时将文件名再编码一次。

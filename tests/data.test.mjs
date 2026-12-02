@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -25,12 +25,10 @@ import {
   createEmptyMonitoring,
   createPaths,
   decodeCourseCode,
-  diffGeneratedManifest,
   encodeCourseCode,
   filterUndergraduateLessons,
   formatAcademicYearLabel,
   generatePartitionFiles,
-  loadGeneratedManifest,
   loadRepository,
   loadResources,
   loadSources,
@@ -46,7 +44,7 @@ import {
   validateRepository,
   writeJsonAtomic,
 } from '../scripts/lib/data.mjs';
-import { buildCatalog, buildCourseCountsIndex } from '../scripts/build.mjs';
+import { buildCatalog, buildCourseCountsIndex, cleanOwnedOutputs } from '../scripts/build.mjs';
 import { buildPageData } from '../scripts/lib/page-data.mjs';
 import { filterCourses } from '../site/assets/search.mjs';
 
@@ -456,7 +454,7 @@ test('空资料→新增资料后分区迁移，课程始终恰好一个分区',
   assert.equal(result.stats.courses.withoutResources, 3);
 });
 
-test('分区文件路径编码保留前导零和加号，清单可确定性复现', () => {
+test('分区文件路径编码保留前导零和加号，路径可确定性复现', () => {
   assert.equal(encodeCourseCode('001001'), '001001');
   assert.equal(encodeCourseCode('PHYS1008B+'), 'PHYS1008B%2B');
   assert.equal(decodeCourseCode('PHYS1008B%2B'), 'PHYS1008B+');
@@ -476,9 +474,9 @@ test('分区文件路径编码保留前导零和加号，清单可确定性复�
   const data = validData();
   data.resources = [makeResource({ course_codes: ['PHYS1008B+'] })];
   const generated = generatePartitionFiles(data);
-  assert.equal(generated.manifest.files.length, COURSES.length);
+  assert.equal(generated.files.length, COURSES.length);
   assert.ok(
-    generated.manifest.files.includes('data/with-resources/PHYS1008B%2B.json'),
+    generated.files.some((file) => file.path === 'data/with-resources/PHYS1008B%2B.json'),
   );
   const phys = generated.files.find((file) =>
     file.path.endsWith('PHYS1008B%2B.json'),
@@ -1393,7 +1391,7 @@ test('readJson 仅 ENOENT 使用 fallback，解析错误仍抛出', async (t) =>
   assert.throws(() => readJson(broken, { fallback: true }), DataFileError);
 });
 
-test('writeJsonAtomic 输出两空格 JSON 加换行，generated 清单可读可 diff', async (t) => {
+test('writeJsonAtomic 输出两空格 JSON 加换行', async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ustc-course-nav-write-'));
   t.after(async () => {
     await rm(root, { recursive: true, force: true });
@@ -1403,27 +1401,34 @@ test('writeJsonAtomic 输出两空格 JSON 加换行，generated 清单可读可
   assert.deepEqual(readJson(file), { b: 1, a: 2 });
   const text = await import('node:fs/promises').then((fs) => fs.readFile(file, 'utf8'));
   assert.equal(text, '{\n  "b": 1,\n  "a": 2\n}\n');
+});
 
-  assert.deepEqual(loadGeneratedManifest(root), []);
-  const locations = createPaths(root);
-  writeJsonAtomic(locations.generatedFiles, {
-    files: ['data/with-resources/001001.json', 'data/without-resources/001002.json'],
+test('cleanOwnedOutputs 清理自有目录内未生成的文件，保留生成文件与目录外文件', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'ustc-course-nav-clean-'));
+  t.after(async () => {
+    await rm(root, { recursive: true, force: true });
   });
-  assert.deepEqual(loadGeneratedManifest(root), [
-    'data/with-resources/001001.json',
-    'data/without-resources/001002.json',
+  const write = async (rel, content = '{}') => {
+    const abs = path.join(root, ...rel.split('/'));
+    await mkdir(path.dirname(abs), { recursive: true });
+    await writeFile(abs, content, 'utf8');
+  };
+  await write('data/agent/keep.json');
+  await write('data/agent/stale.json');
+  await write('dist/data/site/keep.json');
+  await write('dist/old-catalog.json');
+  await write('dist/.nojekyll', '');
+  await write('data/resources.json', '[]');
+  const stale = await cleanOwnedOutputs(root, [
+    'data/agent/keep.json',
+    'dist/data/site/keep.json',
+    'dist/.nojekyll',
   ]);
-  assert.deepEqual(
-    diffGeneratedManifest(
-      ['data/a.json', 'data/b.json'],
-      ['data/b.json', 'data/c.json'],
-    ),
-    {
-      added: ['data/c.json'],
-      removed: ['data/a.json'],
-      unchanged: ['data/b.json'],
-    },
-  );
+  assert.deepEqual(stale, ['data/agent/stale.json', 'dist/old-catalog.json']);
+  assert.deepEqual(readJson(path.join(root, 'data', 'agent', 'keep.json')), {});
+  assert.deepEqual(readJson(path.join(root, 'data', 'resources.json')), []);
+  await assert.rejects(readFile(path.join(root, 'data', 'agent', 'stale.json')), { code: 'ENOENT' });
+  await assert.rejects(readFile(path.join(root, 'dist', 'old-catalog.json')), { code: 'ENOENT' });
 });
 
 test('URL 只接受公开 http/https', () => {
